@@ -347,11 +347,11 @@
     let selectedId = 1;
     let mapMode = "street";
 
-    // Initialize Leaflet Map
+    // Initialize Leaflet Map (Esri World Street Map: free, keyless, crisp bilingual Kanji + English labels in Kyoto up to zoom 19)
     const lmap = L.map("leaflet-map", { zoomControl: true }).setView(LEAFLET_ZONES.all.center, LEAFLET_ZONES.all.zoom);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
       maxZoom: 19,
-      attribution: "&copy; OpenStreetMap &copy; CARTO"
+      attribution: "Tiles &copy; Esri &mdash; Esri, HERE, Garmin, INCREMENT P, USGS"
     }).addTo(lmap);
     const markerLayer = L.layerGroup().addTo(lmap);
 
