@@ -575,6 +575,14 @@
       });
     });
 
+    const urlCat = new URLSearchParams(window.location.search).get("cat");
+    if (urlCat && ["all", "star", "good", "cafe", "missed"].includes(urlCat)) {
+      activeCat = urlCat;
+      document.querySelectorAll(".cat-btn").forEach(b => {
+        const on = b.getAttribute("data-cat") === activeCat;
+        b.className = `cat-btn px-3.5 py-1.5 rounded-full ${on ? "font-bold bg-slate-900 text-white" : "border border-slate-300 bg-white text-slate-700"}`;
+      });
+    }
     renderAll(false);
   </script>
 </body>
