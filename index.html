@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 京都美食與咖啡廳互動總地圖（長輩親友友善版）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+    }
+    .pin-marker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      border: 2.5px solid #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.28);
+      transition: transform 0.15s ease;
+    }
+    .pin-marker.selected {
+      transform: scale(1.28);
+      box-shadow: 0 0 0 5px rgba(26,115,232,0.28), 0 4px 12px rgba(0,0,0,0.35);
+      z-index: 999 !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-3 sm:p-5">
+  <div class="max-w-6xl mx-auto space-y-4">
+    <!-- Top Header with Two-Way Link back to Google Doc -->
+    <div class="bg-white border border-slate-200 shadow-sm rounded-2xl p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="min-w-0">
+        <h1 class="text-lg sm:text-2xl font-bold text-slate-900">🗺️ 2026 京都美食與咖啡廳互動總地圖</h1>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">
+          長輩親友友善版｜點擊地圖編號或清單即可查看預約連結、現金／刷卡、有無電梯與實吃心得
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <a href="https://docs.google.com/document/d/1v5jfTEUKdRvIGUIvTBJXNiMQr4vGPZ098JXISwzgwEA/edit"
+           target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 shadow-sm">
+          📄 返回 Google Docs 完整圖文指南
+        </a>
+      </div>
+    </div>
+
+    <!-- Map Mode + Area Quick Zoom + Category Filters -->
+    <div class="bg-white border border-slate-200 shadow-sm rounded-2xl p-3.5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Map Mode Switch -->
+        <div class="inline-flex rounded-xl border border-slate-200 p-1 bg-slate-100 text-xs sm:text-sm">
+          <button id="mode-street" class="px-3 py-1.5 rounded-lg font-bold bg-white text-blue-700 shadow-sm">🌏 真實街道地圖</button>
+          <button id="mode-clean" class="px-3 py-1.5 rounded-lg font-medium text-slate-600 hover:text-slate-900">🗺️ 清晰中文示意圖</button>
+        </div>
+
+        <!-- Area Quick Zoom -->
+        <div class="flex flex-wrap gap-1.5 text-xs sm:text-sm">
+          <button data-zone="all" class="zone-btn px-3 py-1.5 rounded-lg border border-blue-600 font-semibold bg-blue-600 text-white">京都全覽</button>
+          <button data-zone="gion" class="zone-btn px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">祇園・東山 (8)</button>
+          <button data-zone="gosho" class="zone-btn px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">御所南・河原町 (5)</button>
+          <button data-zone="nishijin" class="zone-btn px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">上七軒・西陣 (3)</button>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pt-1 border-t border-slate-100 text-xs sm:text-sm">
+        <button data-cat="all" class="cat-btn px-3.5 py-1.5 rounded-full font-bold bg-slate-900 text-white">全部顯示 (16)</button>
+        <button data-cat="star" class="cat-btn px-3.5 py-1.5 rounded-full border border-slate-300 bg-white text-slate-700">★ 必吃／大推 (6)</button>
+        <button data-cat="good" class="cat-btn px-3.5 py-1.5 rounded-full border border-slate-300 bg-white text-slate-700">✓ 已品嚐好店 (5)</button>
+        <button data-cat="cafe" class="cat-btn px-3.5 py-1.5 rounded-full border border-slate-300 bg-white text-slate-700">☕ 精選咖啡廳 (2)</button>
+        <button data-cat="missed" class="cat-btn px-3.5 py-1.5 rounded-full border border-slate-300 bg-white text-slate-700">✕ 未吃到避雷備註 (3)</button>
+      </div>
+    </div>
+
+    <!-- Main Content: Map + Detail Card & List -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Left: Map Container -->
+      <div class="lg:col-span-7 bg-white border border-slate-200 shadow-sm rounded-2xl overflow-hidden flex flex-col">
+        <div class="px-4 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm bg-slate-50">
+          <div class="flex flex-wrap items-center gap-3 font-medium">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full inline-block bg-green-600"></span>★ 首推／大推</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full inline-block bg-blue-600"></span>✓ 已品嚐</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full inline-block bg-amber-600"></span>☕ 咖啡廳</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full inline-block bg-red-600"></span>✕ 未吃到</span>
+          </div>
+          <span class="text-xs text-slate-500">雙指或滾輪可自由縮放地圖</span>
+        </div>
+
+        <!-- Real Leaflet Street Map -->
+        <div id="leaflet-map" class="w-full" style="height: 480px;"></div>
+
+        <!-- Clean Chinese Schematic Map (Fallback / Elder Simple View) -->
+        <div id="clean-map-wrap" class="relative w-full select-none cursor-grab active:cursor-grabbing hidden" style="height: 480px;">
+          <svg id="kyoto-svg" viewBox="0 0 800 620" class="w-full h-full block"></svg>
+        </div>
+      </div>
+
+      <!-- Right: Detail Card + Quick List -->
+      <div class="lg:col-span-5 flex flex-col gap-4 min-w-0">
+        <div id="detail-card" class="bg-white border border-slate-200 shadow-sm rounded-2xl p-4 sm:p-5 space-y-3"></div>
+
+        <div class="bg-white border border-slate-200 shadow-sm rounded-2xl overflow-hidden flex flex-col">
+          <div class="px-4 py-2.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-600">
+            <span>店家快速點選清單</span>
+            <span id="list-count">16 間</span>
+          </div>
+          <div id="spot-list" class="divide-y divide-slate-100 max-h-72 overflow-y-auto"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SPOTS = [
+      {
+        id: 1, code: "1", cat: "star", zone: "gosho",
+        name: "鰻・割烹 戸石",
+        badge: "★ 首推必吃（第一名）",
+        typeArea: "關西炭火鰻魚｜御所南・丸太町",
+        lat: 35.0148, lng: 135.7672,
+        res: "強烈建議事前於 TableCheck 線上預約座位與套餐",
+        resUrl: "https://www.tablecheck.com/ja/shops/unagikappo-toishi/reserve",
+        pay: "可刷信用卡／現金｜每人 ¥6,000–12,000",
+        notes: "備長炭高溫直火慢烤、完全不蒸，外皮酥脆得像薄餅一樣，魚肉飽滿多汁，好吃到幾乎快掉眼淚，整趟公認第一名！",
+        elder: "一樓平面免爬樓梯、全席禁菸無油煙味；週三及不定休。",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=鰻割烹戸石+京都府京都市中京区晴明町682"
+      },
+      {
+        id: 2, code: "2", cat: "star", zone: "gion",
+        name: "祇園 鮨 なかむら",
+        badge: "★ 首推必吃",
+        typeArea: "正統江戶前壽司 Omakase｜祇園四條",
+        lat: 35.0052, lng: 135.7745,
+        res: "完全預約制（TableCheck／一休.com／飯店代訂）",
+        resUrl: "https://www.tablecheck.com/en/shops/gion-sushi-nakamura/reserve",
+        pay: "可刷卡（VISA/Master/Amex）｜每人約 ¥25,000–28,000",
+        notes: "京都少見正統江戶前握壽司，採用豐洲「山幸」頂級黑鮪魚大腹，醋飯溫度極佳；大將若林師傅親切幽默無壓力。",
+        elder: "位於大樓 4 樓但「設有電梯」免爬樓梯，12 席舒適木吧台、全席禁菸；週日及假日公休。",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=祇園鮨なかむら+京都府京都市東山区末吉町80-11"
+      },
+      {
+        id: 3, code: "3", cat: "good", zone: "gion",
+        name: "祇園 鹿六",
+        badge: "✓ 體驗舒適",
+        typeArea: "昭和料亭改建炭火和牛燒肉｜祇園・建仁寺旁",
+        lat: 35.0005, lng: 135.7735,
+        res: "可於 TableCheck 預約（現場有空位亦可入座）",
+        resUrl: "https://www.tablecheck.com/en/shops/gionkaroku/reserve",
+        pay: "可刷信用卡／現金｜每人 ¥12,000–18,000",
+        notes: "不算非吃不可的必吃神店級別，但整體用餐體驗很舒服！點了主廚套餐，其中 A5 和牛菲力與夏多布里昂相當軟嫩，對外國客也很友善。",
+        elder: "全店禁菸且排煙極佳（衣服無油煙味），老宅庭園空間寬敞安靜；週一公休。",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=祇園鹿六+京都府京都市東山区小松町566-25"
+      },
+      {
+        id: 4, code: "4", cat: "star", zone: "gosho",
+        name: "麺や 高倉二条",
+        badge: "★ 大推喜愛",
+        typeArea: "全粒粉柴魚豚骨沾麵｜烏丸御池",
+        lat: 35.0119, lng: 135.7628,
+        res: "不開放預約（現場食券機點餐排隊，翻桌快）",
+        resUrl: "",
+        pay: "只收現金（食券機）｜每人 ¥1,000–1,500",
+        notes: "必點招牌沾麵！全粒粉麵條麥香十足，柴魚豚骨湯頭香濃順口卻不油膩死鹹，平價卻水準極高。",
+        elder: "一樓吧台座位較緊湊、全席禁菸，避開正午 12 點尖峰通常不用久等。",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=麺や高倉二条+京都府京都市中京区観音町64-1"
+      },
+      {
+        id: 5, code: "5", cat: "star", zone: "gion",
+        name: "マルシン飯店",
+        badge: "★ 大推喜愛",
+        typeArea: "京都町中華・滑蛋天津飯｜東山・三條京阪",
+        lat: 35.0080, lng: 135.7782,
+        res: "現場排隊，或於 TableCheck 購買 FastPass 快速通關免排隊",
+        resUrl: "https://www.tablecheck.com/ja/shops/marushinhanten/reserve",
+        pay: "現場只收現金｜每人 ¥1,200–2,000",
+        notes: "招牌「天津飯」蓬鬆滑蛋淋上滿滿日式醬油高湯芡汁堪稱一絕，配熟成豬肉煎餃超滿足！",
+        elder: "一樓桌椅與吧台、全席禁菸；若不想讓長輩久站排隊，建議離峰去或買快速通關。週二公休。",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=マルシン飯店+京都府京都市東山区南西海子町431-3"
+      },
+      {
+        id: 6, code: "6", cat: "star", zone: "gosho",
+        name: "手打ちそば 花もも",
+        badge: "★ 大推喜愛",
+        typeArea: "米其林必比登手打蕎麥麵｜丸太町・御所南",
+        lat: 35.0160, lng: 135.7672,
+        res: "不開放預約（現場候位，11:00 開門早點去最順）",
+        resUrl: "",
+        pay: "只收現金｜每人 ¥1,200–2,000",
+        notes: "曾獲米其林必比登推薦，實際吃過真的非常好吃！石臼現磨手打蕎麥麵香氣純淨彈牙，湯頭清雅溫潤。",
+        elder: "緊鄰京都御苑南側，一樓明亮一般桌椅、全席禁菸，御苑散步後吃午餐首選；週一公休。",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=手打ちそば花もも+京都府京都市中京区昆布屋町398"
+      },
+      {
+        id: 7, code: "7", cat: "star", zone: "gion",
+        name: "千登利亭",
+        badge: "★ 推薦宵夜外帶",
+        typeArea: "1899年創業京壽司（鯖姿壽司）｜祇園・宮川町",
+        lat: 35.0016, lng: 135.7722,
+        res: "外帶免預約（11:00–17:00，建議白天順路先買好）",
+        resUrl: "",
+        pay: "只收現金｜外帶每份 ¥2,000–3,500",
+        notes: "超推薦白天買「外帶」鯖姿壽司回飯店當「宵夜（Midnight Snack）」！醋漬鯖魚厚實肥美不腥，晚上在房間配熱茶超享受。",
+        elder: "下午 5 點打烊前先買回飯店，晚上免頂寒風出門就能吃百年老店宵夜；週四公休。",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=千登利亭+京都府京都市東山区六軒町203"
+      },
+      {
+        id: 8, code: "8", cat: "good", zone: "gosho",
+        name: "料理旅館・天ぷら 吉川",
+        badge: "✓ 已品嚐",
+        typeArea: "百年數寄屋名園・京風天婦羅｜京都市役所前",
+        lat: 35.0101, lng: 135.7662,
+        res: "建議事前於 一休.com 或電話預約（可選吧台或座敷）",
+        resUrl: "https://restaurant.ikyu.com/110747",
+        pay: "可刷信用卡／現金｜午間 ¥6,000–10,000",
+        notes: "百年富商宅邸與日式庭園極清幽；炸星鰻與海膽出色，走京都傳統薄衣清爽淡雅路線。",
+        elder: "一樓天婦羅吧台為一般座椅不必跪坐，全館禁菸、有英文菜單；週三公休。",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=料理旅館天ぷら吉川+京都府京都市中京区富小路通御池下ル"
+      },
+      {
+        id: 9, code: "9", cat: "good", zone: "nishijin",
+        name: "上七軒 ふた葉",
+        badge: "✓ 已品嚐",
+        typeArea: "1929年創業烏龍麵・親子丼｜北野天滿宮・上七軒",
+        lat: 35.0298, lng: 135.7394,
+        res: "不開放預約（現場入座，座位多翻桌快）",
+        resUrl: "",
+        pay: "只收現金｜每人 ¥900–1,500",
+        notes: "因鳥岩楼臨時公休改訪的花街老食堂，京都昆布柴魚高湯清甜暖胃，親子丼與柔軟烏龍麵很合長輩胃口。",
+        elder: "一樓平面一般桌椅、全席禁菸，隔壁幾步路就是精選咖啡廳 CLEHA；週三公休。",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=上七軒ふた葉+京都府京都市上京区真盛町719"
+      },
+      {
+        id: 10, code: "10", cat: "good", zone: "gion",
+        name: "グリル小宝",
+        badge: "✓ 已品嚐",
+        typeArea: "1961年創業京都洋食｜岡崎・平安神宮旁",
+        lat: 35.0156, lng: 135.7852,
+        res: "不開放預約（11:30–20:30 全天營業，下午去免久排）",
+        resUrl: "",
+        pay: "現金為主｜每人 ¥1,500–3,500",
+        notes: "熬煮兩週的深褐多蜜醬蛋包飯與炸牛排香氣濃郁，份量非常驚人！",
+        elder: "一樓桌席、全席禁菸；蛋包飯「小份」就很大，建議點小份分食；週二、週三公休。",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=グリル小宝+京都府京都市左京区岡崎北御所町46"
+      },
+      {
+        id: 11, code: "11", cat: "good", zone: "gion",
+        name: "祇園 権兵衛",
+        badge: "✓ 已品嚐",
+        typeArea: "昭和初年創業親子丼・蕎麥烏龍麵｜祇園商店街",
+        lat: 35.0039, lng: 135.7746,
+        res: "不開放預約（現場候位）",
+        resUrl: "",
+        pay: "只收現金｜每人 ¥1,200–2,000",
+        notes: "因いづ重公休改訪的祇園老店，高湯滑蛋親子丼與九條蔥烏龍麵香氣濃厚暖身，地點極方便。",
+        elder: "就在祇園四條大街旁，一樓有一般桌椅、全席禁菸；週四公休。",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=権兵衛+京都府京都市東山区祇園町北側254"
+      },
+      {
+        id: 12, code: "12", cat: "missed", zone: "nishijin",
+        name: "西陣 鳥岩楼",
+        badge: "✕ 未吃到（臨時公休）",
+        typeArea: "京町家午間限定親子丼｜西陣",
+        lat: 35.0318, lng: 135.7450,
+        res: "午間親子丼不開放預約（僅現場排隊）",
+        resUrl: "",
+        pay: "午間只收現金｜約 ¥1,100",
+        notes: "【本次未吃到】抵達現場時遇門口公告「親子丼本日臨時休業」，隨即改吃附近上七軒「ふた葉」。",
+        elder: "除週四固定公休外偶有臨時店休；且需脫鞋爬較陡木樓梯上二樓矮桌席，膝蓋不便長輩需留意。",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=西陣鳥岩楼+京都府京都市上京区五辻町75"
+      },
+      {
+        id: 13, code: "13", cat: "missed", zone: "gion",
+        name: "いづ重",
+        badge: "✕ 未吃到（年底前連休）",
+        typeArea: "八坂神社前百年京壽司｜祇園石段下",
+        lat: 35.0038, lng: 135.7778,
+        res: "內用不開放預約（外帶可電話預訂）",
+        resUrl: "",
+        pay: "可刷卡／現金｜每人 ¥2,500–4,000",
+        notes: "【本次未吃到】12/22 造訪遇店家為跨年無休而提前連休至 12/24，隨即改吃祇園権兵衛並外帶千登利亭。",
+        elder: "平時週三、週四公休，12 月下旬造訪京都百年老店務必留意年末前連休。",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=いづ重+京都府京都市東山区祇園町北側292-1"
+      },
+      {
+        id: 14, code: "14", cat: "missed", zone: "gion",
+        name: "肉割烹 安参",
+        badge: "✕ 未吃到（語言限制）",
+        typeArea: "傳統牛肉割烹老店｜祇園北側",
+        lat: 35.0054, lng: 135.7768,
+        res: "兩人不開放預約（僅 18:00 開門前現場排隊）",
+        resUrl: "",
+        pay: "只收現金｜每人 ¥15,000–20,000",
+        notes: "【本次未吃到】店家規定僅接待能以日文流利溝通之顧客，外國旅客未入座；當晚改去步行 7 分鐘的祇園鹿六體驗舒適。",
+        elder: "店內可吸菸、只收現金且有日文門檻，帶長輩同行建議直接避開。週日公休。",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=肉割烹安参+京都府京都市東山区祇園町北側347"
+      },
+      {
+        id: 15, code: "C1", cat: "cafe", zone: "nishijin",
+        name: "CLEHA coffee & tea room",
+        badge: "☕ 首推必訪咖啡廳",
+        typeArea: "英式司康・手沖咖啡紅茶｜北野天滿宮・上七軒",
+        lat: 35.0294, lng: 135.7382,
+        res: "不開放預約（現場直接入座）",
+        resUrl: "",
+        pay: "可刷信用卡（接受 VISA 等）／現金｜¥1,200–2,000",
+        notes: "隱身上七軒花街靜巷的寶藏茶屋！現烤全粒粉與原味司康抹上凝脂奶油（Cream Tea Set）配好茶驚豔全場。",
+        elder: "一樓平面免爬梯、全席禁菸、可刷 VISA 卡，離上七軒ふた葉僅步行 1 分鐘；週四、五公休。",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=CLEHA+coffee+and+tea+room+京都府京都市上京区真盛町729-12"
+      },
+      {
+        id: 16, code: "C2", cat: "cafe", zone: "gosho",
+        name: "喫茶葦島",
+        badge: "☕ 大推精品咖啡（二訪成功）",
+        typeArea: "自家烘焙手沖咖啡・起司蛋糕｜三條河原町",
+        lat: 35.0087, lng: 135.7701,
+        res: "不開放預約（搭電梯上 5 樓現場候位）",
+        resUrl: "",
+        pay: "可刷卡（VISA 等）／現金｜¥1,200–2,000",
+        notes: "手沖咖啡圓潤順口；招牌起司蛋糕假日經常下午 2 點就完售（初訪撲空、第六天二訪終於吃到，綿密絕配）！",
+        elder: "大樓「設有電梯」直達 5 樓免爬樓梯、全席禁菸，河原町逛街歇腳首選；基本無休。",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=喫茶葦島+京都府京都市中京区大黒町37"
+      }
+    ];
+
+    const CAT_COLORS = {
+      star: "#16a34a",
+      good: "#2563eb",
+      cafe: "#d97706",
+      missed: "#dc2626"
+    };
+
+    const LEAFLET_ZONES = {
+      all: { center: [35.0155, 135.7640], zoom: 13 },
+      gion: { center: [35.0055, 135.7765], zoom: 15 },
+      gosho: { center: [35.0125, 135.7665], zoom: 15 },
+      nishijin: { center: [35.0303, 135.7410], zoom: 15 }
+    };
+
+    let activeCat = "all";
+    let selectedId = 1;
+    let mapMode = "street";
+
+    // Initialize Leaflet Map
+    const lmap = L.map("leaflet-map", { zoomControl: true }).setView(LEAFLET_ZONES.all.center, LEAFLET_ZONES.all.zoom);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap &copy; CARTO"
+    }).addTo(lmap);
+    const markerLayer = L.layerGroup().addTo(lmap);
+
+    function renderLeafletMarkers() {
+      markerLayer.clearLayers();
+      const filtered = SPOTS.filter(s => activeCat === "all" || s.cat === activeCat);
+      filtered.forEach(s => {
+        const isSel = s.id === selectedId;
+        const col = CAT_COLORS[s.cat];
+        const icon = L.divIcon({
+          className: "",
+          html: `<div class="pin-marker ${isSel ? "selected" : ""}" style="width:28px;height:28px;background:${col};">${s.code}</div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
+        });
+        const m = L.marker([s.lat, s.lng], { icon, zIndexOffset: isSel ? 1000 : 0 });
+        m.bindTooltip(`<b>#${s.code} ${s.name}</b><br>${s.badge}`, { direction: "top", offset: [0, -12] });
+        m.on("click", () => {
+          selectedId = s.id;
+          renderAll(false);
+        });
+        markerLayer.addLayer(m);
+      });
+    }
+
+    // Schematic SVG Map (Clean Chinese Mode)
+    const BOUNDS = { minLat: 34.9965, maxLat: 35.0355, minLng: 135.7330, maxLng: 135.7905 };
+    const W = 800, H = 620;
+    const SVG_ZONES = {
+      all: { vx: 0, vy: 0, vw: 800, vh: 620 },
+      gion: { vx: 420, vy: 280, vw: 350, vh: 270 },
+      gosho: { vx: 290, vy: 185, vw: 320, vh: 250 },
+      nishijin: { vx: 20, vy: 15, vw: 300, vh: 235 }
+    };
+    let view = { ...SVG_ZONES.all };
+    const svg = document.getElementById("kyoto-svg");
+
+    function project(lat, lng) {
+      const x = 40 + ((lng - BOUNDS.minLng) / (BOUNDS.maxLng - BOUNDS.minLng)) * (W - 80);
+      const y = H - 40 - ((lat - BOUNDS.minLat) / (BOUNDS.maxLat - BOUNDS.minLat)) * (H - 80);
+      return [x, y];
+    }
+
+    function renderCleanSvg() {
+      svg.setAttribute("viewBox", `${view.vx} ${view.vy} ${view.vw} ${view.vh}`);
+      const scale = Math.max(0.48, view.vw / 800);
+      const rPin = 13 * scale;
+      let html = `<rect x="-200" y="-200" width="1400" height="1200" fill="#f8fafc" />`;
+
+      const [gx1, gy1] = project(35.0290, 135.7598);
+      const [gx2, gy2] = project(35.0165, 135.7682);
+      html += `<rect x="${gx1}" y="${gy1}" width="${gx2 - gx1}" height="${gy2 - gy1}" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="${1.2 * scale}" />`;
+      html += `<text x="${(gx1 + gx2) / 2}" y="${(gy1 + gy2) / 2}" text-anchor="middle" fill="#166534" font-size="${13 * scale}" font-weight="700">🌳 京都御苑</text>`;
+
+      const riverPts = [
+        project(35.0355, 135.7718), project(35.0290, 135.7722),
+        project(35.0163, 135.7720), project(35.0086, 135.7716),
+        project(35.0037, 135.7712), project(34.9965, 135.7695)
+      ].map(p => p.join(",")).join(" ");
+      html += `<polyline points="${riverPts}" fill="none" stroke="#bae6fd" stroke-width="${14 * scale}" stroke-linecap="round" />`;
+
+      [
+        { name: "今出川通", lat: 35.0291 }, { name: "丸太町通", lat: 35.0163 },
+        { name: "御池通", lat: 35.0108 }, { name: "三条通", lat: 35.0086 }, { name: "四条通", lat: 35.0037 }
+      ].forEach(st => {
+        const [x1, y] = project(st.lat, BOUNDS.minLng);
+        const [x2] = project(st.lat, BOUNDS.maxLng);
+        html += `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#cbd5e1" stroke-width="${1.5 * scale}" stroke-dasharray="${4 * scale},${3 * scale}" />`;
+        html += `<text x="${x1 + 6 * scale}" y="${y - 4 * scale}" fill="#64748b" font-size="${12 * scale}">${st.name}</text>`;
+      });
+
+      const filtered = SPOTS.filter(s => activeCat === "all" || s.cat === activeCat);
+      const pts = filtered.map(s => {
+        const [x, y] = project(s.lat, s.lng);
+        return { spot: s, x, y };
+      });
+      const minDist = 26 * scale;
+      for (let it = 0; it < 35; it++) {
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            let dx = pts[j].x - pts[i].x, dy = pts[j].y - pts[i].y, d = Math.hypot(dx, dy);
+            if (d < minDist) {
+              if (d < 0.1) { dx = 1; dy = 0.5; d = 1.1; }
+              const push = (minDist - d) * 0.5;
+              pts[i].x -= (dx / d) * push; pts[i].y -= (dy / d) * push;
+              pts[j].x += (dx / d) * push; pts[j].y += (dy / d) * push;
+            }
+          }
+        }
+      }
+      pts.sort((a, b) => (a.spot.id === selectedId ? 1 : b.spot.id === selectedId ? -1 : 0));
+      pts.forEach(p => {
+        const s = p.spot, isSel = s.id === selectedId, col = CAT_COLORS[s.cat], rad = isSel ? rPin * 1.28 : rPin;
+        html += `
+          <g class="svg-pin cursor-pointer" data-id="${s.id}">
+            <circle cx="${p.x}" cy="${p.y}" r="${rad}" fill="${col}" stroke="#fff" stroke-width="${2.2 * scale}" />
+            <text x="${p.x}" y="${p.y + 4 * scale}" text-anchor="middle" fill="#fff" font-size="${11 * scale}" font-weight="700">${s.code}</text>
+            <rect x="${p.x + rad + 3 * scale}" y="${p.y - 9 * scale}" rx="${4 * scale}" width="${(s.name.length * 11.5 + 12) * scale}" height="${18 * scale}" fill="#fff" stroke="${isSel ? col : "#cbd5e1"}" stroke-width="${(isSel ? 1.8 : 1) * scale}" />
+            <text x="${p.x + rad + 9 * scale}" y="${p.y + 4 * scale}" fill="#0f172a" font-size="${12 * scale}" font-weight="${isSel ? "700" : "600"}">${s.name}</text>
+          </g>`;
+      });
+      svg.innerHTML = html;
+      svg.querySelectorAll(".svg-pin").forEach(el => {
+        el.addEventListener("click", () => {
+          selectedId = +el.getAttribute("data-id");
+          renderAll(false);
+        });
+      });
+    }
+
+    function renderDetailAndList(panToSelected) {
+      const filtered = SPOTS.filter(s => activeCat === "all" || s.cat === activeCat);
+      if (!filtered.some(s => s.id === selectedId) && filtered.length) selectedId = filtered[0].id;
+      const cur = SPOTS.find(s => s.id === selectedId) || SPOTS[0];
+      const col = CAT_COLORS[cur.cat];
+
+      if (panToSelected && mapMode === "street") {
+        lmap.panTo([cur.lat, cur.lng]);
+      }
+
+      document.getElementById("detail-card").innerHTML = `
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-bold text-white mb-2" style="background:${col}">
+            #${cur.code} ${cur.badge}
+          </span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">${cur.name}</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">${cur.typeArea}</p>
+        </div>
+        <div class="space-y-2.5 text-sm pt-2 border-t border-slate-100 leading-relaxed">
+          <div><span class="font-bold text-slate-800">📅 預約方式：</span>${cur.res}</div>
+          <div><span class="font-bold text-slate-800">💴 付款與預算：</span>${cur.pay}</div>
+          <div><span class="font-bold text-slate-800">🍽️ 實吃與備註：</span>${cur.notes}</div>
+          <div><span class="font-bold text-slate-800">🧓 長輩提醒：</span><span class="text-slate-600">${cur.elder}</span></div>
+        </div>
+        <div class="flex flex-wrap gap-2.5 pt-2">
+          <a href="${cur.mapUrl}" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 shadow-sm">
+            📍 在 Google Maps 開啟導航
+          </a>
+          ${cur.resUrl ? `
+            <a href="${cur.resUrl}" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-slate-300 bg-slate-50 text-slate-800 hover:bg-slate-100">
+              🔗 開啟線上預約網頁
+            </a>` : ""}
+        </div>
+      `;
+
+      document.getElementById("list-count").textContent = `${filtered.length} 間`;
+      const listEl = document.getElementById("spot-list");
+      listEl.innerHTML = filtered.map(s => {
+        const isSel = s.id === selectedId, c = CAT_COLORS[s.cat];
+        return `
+          <button data-id="${s.id}" class="spot-row w-full text-left px-4 py-3 flex items-center justify-between gap-2 text-xs sm:text-sm hover:bg-slate-50 ${isSel ? "bg-blue-50/70 font-bold" : ""}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-full text-white font-bold flex items-center justify-center shrink-0 text-xs" style="background:${c}">${s.code}</span>
+              <div class="truncate">
+                <div class="text-slate-900 truncate">${s.name}</div>
+                <div class="text-slate-500 truncate text-xs font-normal">${s.typeArea}</div>
+              </div>
+            </div>
+            <span class="shrink-0 px-2 py-0.5 rounded text-xs font-semibold text-white" style="background:${c}">${s.badge.split("（")[0]}</span>
+          </button>`;
+      }).join("");
+
+      listEl.querySelectorAll(".spot-row").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedId = +btn.getAttribute("data-id");
+          renderAll(true);
+        });
+      });
+    }
+
+    function renderAll(panToSelected = false) {
+      renderDetailAndList(panToSelected);
+      if (mapMode === "street") renderLeafletMarkers();
+      else renderCleanSvg();
+    }
+
+    // Mode Toggle
+    document.getElementById("mode-street").addEventListener("click", () => {
+      mapMode = "street";
+      document.getElementById("leaflet-map").classList.remove("hidden");
+      document.getElementById("clean-map-wrap").classList.add("hidden");
+      document.getElementById("mode-street").className = "px-3 py-1.5 rounded-lg font-bold bg-white text-blue-700 shadow-sm";
+      document.getElementById("mode-clean").className = "px-3 py-1.5 rounded-lg font-medium text-slate-600 hover:text-slate-900";
+      setTimeout(() => lmap.invalidateSize(), 50);
+      renderAll(false);
+    });
+    document.getElementById("mode-clean").addEventListener("click", () => {
+      mapMode = "clean";
+      document.getElementById("leaflet-map").classList.add("hidden");
+      document.getElementById("clean-map-wrap").classList.remove("hidden");
+      document.getElementById("mode-clean").className = "px-3 py-1.5 rounded-lg font-bold bg-white text-blue-700 shadow-sm";
+      document.getElementById("mode-street").className = "px-3 py-1.5 rounded-lg font-medium text-slate-600 hover:text-slate-900";
+      renderAll(false);
+    });
+
+    // Zone Buttons
+    document.querySelectorAll(".zone-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const z = btn.getAttribute("data-zone");
+        document.querySelectorAll(".zone-btn").forEach(b => {
+          const on = b === btn;
+          b.className = `zone-btn px-3 py-1.5 rounded-lg border ${on ? "border-blue-600 font-semibold bg-blue-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`;
+        });
+        lmap.setView(LEAFLET_ZONES[z].center, LEAFLET_ZONES[z].zoom);
+        view = { ...SVG_ZONES[z] };
+        renderCleanSvg();
+      });
+    });
+
+    // Category Filter Buttons
+    document.querySelectorAll(".cat-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeCat = btn.getAttribute("data-cat");
+        document.querySelectorAll(".cat-btn").forEach(b => {
+          const on = b === btn;
+          b.className = `cat-btn px-3.5 py-1.5 rounded-full ${on ? "font-bold bg-slate-900 text-white" : "border border-slate-300 bg-white text-slate-700"}`;
+        });
+        renderAll(false);
+      });
+    });
+
+    renderAll(false);
+  </script>
+</body>
+</html>
