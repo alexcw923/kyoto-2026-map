@@ -13,22 +13,16 @@
       background: #f8fafc;
       color: #1e293b;
     }
-    .pin-marker {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 9999px;
-      color: #fff;
-      font-weight: 800;
-      font-size: 12px;
-      border: 2.5px solid #fff;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.28);
-      transition: transform 0.15s ease;
+    .pin-teardrop {
+      width: 28px;
+      height: 36px;
+      transform-origin: 14px 35px;
+      filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.34));
+      transition: transform 0.16s ease, filter 0.16s ease;
     }
-    .pin-marker.selected {
-      transform: scale(1.28);
-      box-shadow: 0 0 0 5px rgba(26,115,232,0.28), 0 4px 12px rgba(0,0,0,0.35);
-      z-index: 999 !important;
+    .pin-teardrop.selected {
+      transform: scale(1.26);
+      filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.65)) drop-shadow(0 4px 8px rgba(15, 23, 42, 0.42));
     }
   </style>
 </head>
@@ -123,8 +117,8 @@
         id: 1, code: "1", cat: "star", zone: "gosho",
         name: "鰻・割烹 戸石",
         badge: "★ 首推必吃（第一名）",
-        typeArea: "關西炭火鰻魚｜御所南・丸太町",
-        lat: 35.0148, lng: 135.7672,
+        typeArea: "關西炭火鰻魚｜御所南・麩屋町二條",
+        lat: 35.013594, lng: 135.765552,
         res: "強烈建議事前於 TableCheck 線上預約座位與套餐",
         resUrl: "https://www.tablecheck.com/ja/shops/unagikappo-toishi/reserve",
         pay: "可刷信用卡／現金｜每人 ¥6,000–12,000",
@@ -136,8 +130,8 @@
         id: 2, code: "2", cat: "star", zone: "gion",
         name: "祇園 鮨 なかむら",
         badge: "★ 首推必吃",
-        typeArea: "正統江戶前壽司 Omakase｜祇園四條",
-        lat: 35.0052, lng: 135.7745,
+        typeArea: "正統江戶前壽司 Omakase｜祇園四條・末吉町",
+        lat: 35.005280, lng: 135.774180,
         res: "完全預約制（TableCheck／一休.com／飯店代訂）",
         resUrl: "https://www.tablecheck.com/en/shops/gion-sushi-nakamura/reserve",
         pay: "可刷卡（VISA/Master/Amex）｜每人約 ¥25,000–28,000",
@@ -149,8 +143,8 @@
         id: 3, code: "3", cat: "good", zone: "gion",
         name: "祇園 鹿六",
         badge: "✓ 體驗舒適",
-        typeArea: "昭和料亭改建炭火和牛燒肉｜祇園・建仁寺旁",
-        lat: 35.0005, lng: 135.7735,
+        typeArea: "昭和料亭改建炭火和牛燒肉｜祇園・建仁寺南側八坂通",
+        lat: 34.998983, lng: 135.775261,
         res: "可於 TableCheck 預約（現場有空位亦可入座）",
         resUrl: "https://www.tablecheck.com/en/shops/gionkaroku/reserve",
         pay: "可刷信用卡／現金｜每人 ¥12,000–18,000",
@@ -162,8 +156,8 @@
         id: 4, code: "4", cat: "star", zone: "gosho",
         name: "麺や 高倉二条",
         badge: "★ 大推喜愛",
-        typeArea: "全粒粉柴魚豚骨沾麵｜烏丸御池",
-        lat: 35.0119, lng: 135.7628,
+        typeArea: "全粒粉柴魚豚骨沾麵｜烏丸御池・二條高倉",
+        lat: 35.013526, lng: 135.762447,
         res: "不開放預約（現場食券機點餐排隊，翻桌快）",
         resUrl: "",
         pay: "只收現金（食券機）｜每人 ¥1,000–1,500",
@@ -175,8 +169,8 @@
         id: 5, code: "5", cat: "star", zone: "gion",
         name: "マルシン飯店",
         badge: "★ 大推喜愛",
-        typeArea: "京都町中華・滑蛋天津飯｜東山・三條京阪",
-        lat: 35.0080, lng: 135.7782,
+        typeArea: "京都町中華・滑蛋天津飯｜東山三條",
+        lat: 35.008975, lng: 135.777952,
         res: "現場排隊，或於 TableCheck 購買 FastPass 快速通關免排隊",
         resUrl: "https://www.tablecheck.com/ja/shops/marushinhanten/reserve",
         pay: "現場只收現金｜每人 ¥1,200–2,000",
@@ -189,7 +183,7 @@
         name: "手打ちそば 花もも",
         badge: "★ 大推喜愛",
         typeArea: "米其林必比登手打蕎麥麵｜丸太町・御所南",
-        lat: 35.0160, lng: 135.7672,
+        lat: 35.017300, lng: 135.765350,
         res: "不開放預約（現場候位，11:00 開門早點去最順）",
         resUrl: "",
         pay: "只收現金｜每人 ¥1,200–2,000",
@@ -201,8 +195,8 @@
         id: 7, code: "7", cat: "star", zone: "gion",
         name: "千登利亭（外帶鯖壽司）", svgName: "千登利亭（外帶）",
         badge: "★ 推薦宵夜外帶",
-        typeArea: "1899年創業京壽司外帶（鯖姿壽司）｜祇園・宮川町",
-        lat: 35.0016, lng: 135.7722,
+        typeArea: "1899年創業京壽司外帶（鯖姿壽司）｜祇園・団栗通宮川町",
+        lat: 35.001955, lng: 135.772080,
         res: "外帶免預約（11:00–17:00，建議白天順路先買好）",
         resUrl: "",
         pay: "只收現金｜外帶每份 ¥2,000–3,500",
@@ -214,8 +208,8 @@
         id: 8, code: "8", cat: "good", zone: "gosho",
         name: "料理旅館・天ぷら 吉川",
         badge: "✓ 已品嚐",
-        typeArea: "百年數寄屋名園・京風天婦羅｜京都市役所前",
-        lat: 35.0101, lng: 135.7662,
+        typeArea: "百年數寄屋名園・京風天婦羅｜富小路御池下ル",
+        lat: 35.010295, lng: 135.764783,
         res: "建議事前於 一休.com 或電話預約（可選吧台或座敷）",
         resUrl: "https://restaurant.ikyu.com/110747",
         pay: "可刷信用卡／現金｜午間 ¥6,000–10,000",
@@ -228,7 +222,7 @@
         name: "上七軒 ふた葉",
         badge: "✓ 已品嚐",
         typeArea: "1929年創業烏龍麵・親子丼｜北野天滿宮・上七軒",
-        lat: 35.0298, lng: 135.7394,
+        lat: 35.029926, lng: 135.738592,
         res: "不開放預約（現場入座，座位多翻桌快）",
         resUrl: "",
         pay: "只收現金｜每人 ¥900–1,500",
@@ -241,7 +235,7 @@
         name: "グリル小宝",
         badge: "✓ 已品嚐",
         typeArea: "1961年創業京都洋食｜岡崎・平安神宮旁",
-        lat: 35.0156, lng: 135.7852,
+        lat: 35.015937, lng: 135.784787,
         res: "不開放預約（11:30–20:30 全天營業，下午去免久排）",
         resUrl: "",
         pay: "現金為主｜每人 ¥1,500–3,500",
@@ -253,8 +247,8 @@
         id: 11, code: "11", cat: "good", zone: "gion",
         name: "祇園 權兵衛（権兵衛）", svgName: "祇園 權兵衛",
         badge: "✓ 已品嚐（いづ重未開改吃）",
-        typeArea: "昭和初年創業親子丼・蕎麥烏龍麵｜祇園商店街",
-        lat: 35.0039, lng: 135.7746,
+        typeArea: "昭和初年創業親子丼・蕎麥烏龍麵｜祇園切通",
+        lat: 35.004194, lng: 135.774299,
         res: "不開放預約（現場候位）",
         resUrl: "",
         pay: "只收現金｜每人 ¥1,200–2,000",
@@ -266,8 +260,8 @@
         id: 12, code: "12", cat: "missed", zone: "nishijin",
         name: "西陣 鳥岩楼",
         badge: "✕ 未吃到（臨時公休）",
-        typeArea: "京町家午間限定親子丼｜西陣",
-        lat: 35.0318, lng: 135.7450,
+        typeArea: "京町家午間限定親子丼｜西陣五辻通",
+        lat: 35.030949, lng: 135.746679,
         res: "午間親子丼不開放預約（僅現場排隊）",
         resUrl: "",
         pay: "午間只收現金｜約 ¥1,100",
@@ -280,7 +274,7 @@
         name: "いづ重",
         badge: "✕ 未吃到（年底前連休）",
         typeArea: "八坂神社前百年京壽司｜祇園石段下",
-        lat: 35.0038, lng: 135.7778,
+        lat: 35.004061, lng: 135.777059,
         res: "內用不開放預約（外帶可電話預訂）",
         resUrl: "",
         pay: "可刷卡／現金｜每人 ¥2,500–4,000",
@@ -293,7 +287,7 @@
         name: "肉割烹 安参",
         badge: "✕ 未吃到（語言限制）",
         typeArea: "傳統牛肉割烹老店｜祇園北側",
-        lat: 35.0054, lng: 135.7768,
+        lat: 35.004670, lng: 135.776134,
         res: "兩人不開放預約（僅 18:00 開門前現場排隊）",
         resUrl: "",
         pay: "只收現金｜每人 ¥15,000–20,000",
@@ -306,7 +300,7 @@
         name: "CLEHA coffee & tea room",
         badge: "☕ 首推必訪咖啡廳",
         typeArea: "英式司康・手沖咖啡紅茶｜北野天滿宮・上七軒",
-        lat: 35.0294, lng: 135.7382,
+        lat: 35.029648, lng: 135.737942,
         res: "不開放預約（現場直接入座）",
         resUrl: "",
         pay: "可刷信用卡（接受 VISA 等）／現金｜¥1,200–2,000",
@@ -319,7 +313,7 @@
         name: "喫茶葦島",
         badge: "☕ 大推精品咖啡（二訪成功）",
         typeArea: "自家烘焙手沖咖啡・起司蛋糕｜三條河原町",
-        lat: 35.0087, lng: 135.7701,
+        lat: 35.008606, lng: 135.769308,
         res: "不開放預約（搭電梯上 5 樓現場候位）",
         resUrl: "",
         pay: "可刷卡（VISA 等）／現金｜¥1,200–2,000",
@@ -337,10 +331,10 @@
     };
 
     const LEAFLET_ZONES = {
-      all: { center: [35.0155, 135.7640], zoom: 13 },
-      gion: { center: [35.0045, 135.7758], zoom: 15 },
-      gosho: { center: [35.0125, 135.7665], zoom: 15 },
-      nishijin: { center: [35.0303, 135.7410], zoom: 15 }
+      all: { center: [35.0148, 135.7635], zoom: 13 },
+      gion: { center: [35.0040, 135.7752], zoom: 15 },
+      gosho: { center: [35.0130, 135.7655], zoom: 15 },
+      nishijin: { center: [35.0302, 135.7422], zoom: 16 }
     };
 
     let activeCat = "all";
@@ -355,47 +349,46 @@
     }).addTo(lmap);
     const markerLayer = L.layerGroup().addTo(lmap);
 
+    function fitZoneBounds(zoneKey) {
+      if (zoneKey === "all") {
+        const pts = SPOTS.filter(s => activeCat === "all" || s.cat === activeCat).map(s => [s.lat, s.lng]);
+        if (pts.length > 1) lmap.fitBounds(pts, { padding: [36, 36], maxZoom: 16 });
+        else if (pts.length === 1) lmap.setView(pts[0], 17);
+      } else {
+        lmap.setView(LEAFLET_ZONES[zoneKey].center, LEAFLET_ZONES[zoneKey].zoom);
+      }
+    }
+
+    function makePinHtml(col, code, isSel) {
+      const fs = code.length > 1 ? 10 : 11.5;
+      return `
+        <div class="pin-teardrop ${isSel ? "selected" : ""}">
+          <svg width="28" height="36" viewBox="0 0 28 36" style="display:block;overflow:visible;">
+            <path d="M14 35 C14 35 26 22.2 26 13 A12 12 0 1 0 2 13 C2 22.2 14 35 14 35 Z"
+                  fill="${col}" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round" />
+            <text x="14" y="17" text-anchor="middle" fill="#ffffff"
+                  font-size="${fs}" font-weight="800"
+                  font-family="-apple-system,BlinkMacSystemFont,'Noto Sans TC',sans-serif">${code}</text>
+          </svg>
+        </div>`;
+    }
+
     function renderLeafletMarkers() {
       markerLayer.clearLayers();
       const filtered = SPOTS.filter(s => activeCat === "all" || s.cat === activeCat);
-      const z = lmap.getZoom();
-      const pts = filtered.map(s => {
-        const pt = lmap.latLngToLayerPoint([s.lat, s.lng]);
-        return { spot: s, x: pt.x, y: pt.y, ox: pt.x, oy: pt.y };
-      });
-      // When zoomed out (<16), gently separate nearby pins in Gion & Kamishichiken so #7 千登利亭 and #11 權兵衛 never hide under neighbors
-      if (z < 16) {
-        const minD = 29;
-        for (let it = 0; it < 35; it++) {
-          for (let i = 0; i < pts.length; i++) {
-            for (let j = i + 1; j < pts.length; j++) {
-              let dx = pts[j].x - pts[i].x, dy = pts[j].y - pts[i].y, d = Math.hypot(dx, dy);
-              if (d < minD) {
-                if (d < 0.1) { dx = 1; dy = 0.5; d = 1.12; }
-                const push = (minD - d) * 0.5;
-                pts[i].x -= (dx / d) * push; pts[i].y -= (dy / d) * push;
-                pts[j].x += (dx / d) * push; pts[j].y += (dy / d) * push;
-              }
-            }
-          }
-        }
-      }
-      pts.forEach(p => {
-        const s = p.spot;
+      // Anchor EVERY teardrop pin strictly at its exact building GPS coordinate [s.lat, s.lng] — zero artificial displacement!
+      filtered.forEach(s => {
         const isSel = s.id === selectedId;
         const col = CAT_COLORS[s.cat];
-        const dispLatLng = lmap.layerPointToLatLng(L.point(p.x, p.y));
-        if (Math.hypot(p.x - p.ox, p.y - p.oy) > 4) {
-          L.polyline([[s.lat, s.lng], dispLatLng], { color: col, weight: 2, opacity: 0.7 }).addTo(markerLayer);
-        }
         const icon = L.divIcon({
           className: "",
-          html: `<div class="pin-marker ${isSel ? "selected" : ""}" style="width:28px;height:28px;background:${col};">${s.code}</div>`,
-          iconSize: [28, 28],
-          iconAnchor: [14, 14]
+          html: makePinHtml(col, s.code, isSel),
+          iconSize: [28, 36],
+          iconAnchor: [14, 35]
         });
-        const m = L.marker(dispLatLng, { icon, zIndexOffset: isSel ? 1000 : 0 });
-        m.bindTooltip(`<b>#${s.code} ${s.name}</b><br>${s.badge}`, { direction: "top", offset: [0, -12] });
+        const zOrder = Math.round((35.05 - s.lat) * 100000) + (isSel ? 500000 : 0);
+        const m = L.marker([s.lat, s.lng], { icon, zIndexOffset: zOrder });
+        m.bindTooltip(`<b>#${s.code} ${s.name}</b><br>${s.badge}`, { direction: "top", offset: [0, -34] });
         m.on("click", () => {
           selectedId = s.id;
           renderAll(false);
@@ -403,9 +396,6 @@
         markerLayer.addLayer(m);
       });
     }
-    lmap.on("zoomend", () => {
-      if (mapMode === "street") renderLeafletMarkers();
-    });
 
     // Schematic SVG Map (Clean Chinese Mode)
     const BOUNDS = { minLat: 34.9965, maxLat: 35.0355, minLng: 135.7330, maxLng: 135.7905 };
@@ -500,7 +490,7 @@
       const col = CAT_COLORS[cur.cat];
 
       if (panToSelected && mapMode === "street") {
-        lmap.panTo([cur.lat, cur.lng]);
+        lmap.setView([cur.lat, cur.lng], Math.max(lmap.getZoom(), 17), { animate: true });
       }
 
       document.getElementById("detail-card").innerHTML = `
@@ -517,18 +507,30 @@
           <div><span class="font-bold text-slate-800">🍽️ 實吃與備註：</span>${cur.notes}</div>
           <div><span class="font-bold text-slate-800">🧓 長輩提醒：</span><span class="text-slate-600">${cur.elder}</span></div>
         </div>
-        <div class="flex flex-wrap gap-2.5 pt-2">
+        <div class="flex flex-wrap gap-2 pt-2">
           <a href="${cur.mapUrl}" target="_blank" rel="noopener noreferrer"
-             class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 shadow-sm">
+             class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 shadow-sm">
             📍 在 Google Maps 開啟導航
           </a>
+          <button id="zoom-storefront-btn" type="button"
+             class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100">
+            🎯 在地圖放大至店面
+          </button>
           ${cur.resUrl ? `
             <a href="${cur.resUrl}" target="_blank" rel="noopener noreferrer"
-               class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-slate-300 bg-slate-50 text-slate-800 hover:bg-slate-100">
+               class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-slate-300 bg-slate-50 text-slate-800 hover:bg-slate-100">
               🔗 開啟線上預約網頁
             </a>` : ""}
         </div>
       `;
+
+      const zBtn = document.getElementById("zoom-storefront-btn");
+      if (zBtn) {
+        zBtn.addEventListener("click", () => {
+          if (mapMode !== "street") document.getElementById("mode-street").click();
+          lmap.setView([cur.lat, cur.lng], 18, { animate: true });
+        });
+      }
 
       document.getElementById("list-count").textContent = `${filtered.length} 間`;
       const listEl = document.getElementById("spot-list");
@@ -588,7 +590,7 @@
           const on = b === btn;
           b.className = `zone-btn px-3 py-1.5 rounded-lg border ${on ? "border-blue-600 font-semibold bg-blue-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`;
         });
-        lmap.setView(LEAFLET_ZONES[z].center, LEAFLET_ZONES[z].zoom);
+        fitZoneBounds(z);
         view = { ...SVG_ZONES[z] };
         renderCleanSvg();
       });
@@ -615,6 +617,7 @@
       });
     }
     renderAll(false);
+    fitZoneBounds("all");
   </script>
 </body>
 </html>
