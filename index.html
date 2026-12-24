@@ -199,14 +199,14 @@
       },
       {
         id: 7, code: "7", cat: "star", zone: "gion",
-        name: "千登利亭",
+        name: "千登利亭（外帶鯖壽司）", svgName: "千登利亭（外帶）",
         badge: "★ 推薦宵夜外帶",
-        typeArea: "1899年創業京壽司（鯖姿壽司）｜祇園・宮川町",
+        typeArea: "1899年創業京壽司外帶（鯖姿壽司）｜祇園・宮川町",
         lat: 35.0016, lng: 135.7722,
         res: "外帶免預約（11:00–17:00，建議白天順路先買好）",
         resUrl: "",
         pay: "只收現金｜外帶每份 ¥2,000–3,500",
-        notes: "超推薦白天買「外帶」鯖姿壽司回飯店當「宵夜（Midnight Snack）」！醋漬鯖魚厚實肥美不腥，晚上在房間配熱茶超享受。",
+        notes: "因いづ重未營業另外去買的百年外帶京壽司！超推薦白天外帶招牌「鯖姿壽司」回飯店當「宵夜（Midnight Snack）」，醋漬鯖魚厚實肥美不腥，配熱茶超享受。",
         elder: "下午 5 點打烊前先買回飯店，晚上免頂寒風出門就能吃百年老店宵夜；週四公休。",
         mapUrl: "https://www.google.com/maps/search/?api=1&query=千登利亭+京都府京都市東山区六軒町203"
       },
@@ -251,14 +251,14 @@
       },
       {
         id: 11, code: "11", cat: "good", zone: "gion",
-        name: "祇園 権兵衛",
-        badge: "✓ 已品嚐",
+        name: "祇園 權兵衛（権兵衛）", svgName: "祇園 權兵衛",
+        badge: "✓ 已品嚐（いづ重未開改吃）",
         typeArea: "昭和初年創業親子丼・蕎麥烏龍麵｜祇園商店街",
         lat: 35.0039, lng: 135.7746,
         res: "不開放預約（現場候位）",
         resUrl: "",
         pay: "只收現金｜每人 ¥1,200–2,000",
-        notes: "因いづ重公休改訪的祇園老店，高湯滑蛋親子丼與九條蔥烏龍麵香氣濃厚暖身，地點極方便。",
+        notes: "當天因對面いづ重壽司未開（年底前連休），隨即改來吃的祇園老字號！高湯滑蛋親子丼與九條蔥烏龍麵香氣濃厚暖身，地點極方便。",
         elder: "就在祇園四條大街旁，一樓有一般桌椅、全席禁菸；週四公休。",
         mapUrl: "https://www.google.com/maps/search/?api=1&query=権兵衛+京都府京都市東山区祇園町北側254"
       },
@@ -284,7 +284,7 @@
         res: "內用不開放預約（外帶可電話預訂）",
         resUrl: "",
         pay: "可刷卡／現金｜每人 ¥2,500–4,000",
-        notes: "【本次未吃到】12/22 造訪遇店家為跨年無休而提前連休至 12/24，隨即改吃祇園権兵衛並外帶千登利亭。",
+        notes: "【本次未吃到】12/22 造訪遇店家為跨年無休而提前連休至 12/24，隨即改吃「祇園 權兵衛」並去「千登利亭」外帶鯖壽司。",
         elder: "平時週三、週四公休，12 月下旬造訪京都百年老店務必留意年末前連休。",
         mapUrl: "https://www.google.com/maps/search/?api=1&query=いづ重+京都府京都市東山区祇園町北側292-1"
       },
@@ -338,7 +338,7 @@
 
     const LEAFLET_ZONES = {
       all: { center: [35.0155, 135.7640], zoom: 13 },
-      gion: { center: [35.0055, 135.7765], zoom: 15 },
+      gion: { center: [35.0045, 135.7758], zoom: 15 },
       gosho: { center: [35.0125, 135.7665], zoom: 15 },
       nishijin: { center: [35.0303, 135.7410], zoom: 15 }
     };
@@ -358,16 +358,43 @@
     function renderLeafletMarkers() {
       markerLayer.clearLayers();
       const filtered = SPOTS.filter(s => activeCat === "all" || s.cat === activeCat);
-      filtered.forEach(s => {
+      const z = lmap.getZoom();
+      const pts = filtered.map(s => {
+        const pt = lmap.latLngToLayerPoint([s.lat, s.lng]);
+        return { spot: s, x: pt.x, y: pt.y, ox: pt.x, oy: pt.y };
+      });
+      // When zoomed out (<16), gently separate nearby pins in Gion & Kamishichiken so #7 千登利亭 and #11 權兵衛 never hide under neighbors
+      if (z < 16) {
+        const minD = 29;
+        for (let it = 0; it < 35; it++) {
+          for (let i = 0; i < pts.length; i++) {
+            for (let j = i + 1; j < pts.length; j++) {
+              let dx = pts[j].x - pts[i].x, dy = pts[j].y - pts[i].y, d = Math.hypot(dx, dy);
+              if (d < minD) {
+                if (d < 0.1) { dx = 1; dy = 0.5; d = 1.12; }
+                const push = (minD - d) * 0.5;
+                pts[i].x -= (dx / d) * push; pts[i].y -= (dy / d) * push;
+                pts[j].x += (dx / d) * push; pts[j].y += (dy / d) * push;
+              }
+            }
+          }
+        }
+      }
+      pts.forEach(p => {
+        const s = p.spot;
         const isSel = s.id === selectedId;
         const col = CAT_COLORS[s.cat];
+        const dispLatLng = lmap.layerPointToLatLng(L.point(p.x, p.y));
+        if (Math.hypot(p.x - p.ox, p.y - p.oy) > 4) {
+          L.polyline([[s.lat, s.lng], dispLatLng], { color: col, weight: 2, opacity: 0.7 }).addTo(markerLayer);
+        }
         const icon = L.divIcon({
           className: "",
           html: `<div class="pin-marker ${isSel ? "selected" : ""}" style="width:28px;height:28px;background:${col};">${s.code}</div>`,
           iconSize: [28, 28],
           iconAnchor: [14, 14]
         });
-        const m = L.marker([s.lat, s.lng], { icon, zIndexOffset: isSel ? 1000 : 0 });
+        const m = L.marker(dispLatLng, { icon, zIndexOffset: isSel ? 1000 : 0 });
         m.bindTooltip(`<b>#${s.code} ${s.name}</b><br>${s.badge}`, { direction: "top", offset: [0, -12] });
         m.on("click", () => {
           selectedId = s.id;
@@ -376,6 +403,9 @@
         markerLayer.addLayer(m);
       });
     }
+    lmap.on("zoomend", () => {
+      if (mapMode === "street") renderLeafletMarkers();
+    });
 
     // Schematic SVG Map (Clean Chinese Mode)
     const BOUNDS = { minLat: 34.9965, maxLat: 35.0355, minLng: 135.7330, maxLng: 135.7905 };
@@ -445,12 +475,13 @@
       pts.sort((a, b) => (a.spot.id === selectedId ? 1 : b.spot.id === selectedId ? -1 : 0));
       pts.forEach(p => {
         const s = p.spot, isSel = s.id === selectedId, col = CAT_COLORS[s.cat], rad = isSel ? rPin * 1.28 : rPin;
+        const lbl = s.svgName || s.name;
         html += `
           <g class="svg-pin cursor-pointer" data-id="${s.id}">
             <circle cx="${p.x}" cy="${p.y}" r="${rad}" fill="${col}" stroke="#fff" stroke-width="${2.2 * scale}" />
             <text x="${p.x}" y="${p.y + 4 * scale}" text-anchor="middle" fill="#fff" font-size="${11 * scale}" font-weight="700">${s.code}</text>
-            <rect x="${p.x + rad + 3 * scale}" y="${p.y - 9 * scale}" rx="${4 * scale}" width="${(s.name.length * 11.5 + 12) * scale}" height="${18 * scale}" fill="#fff" stroke="${isSel ? col : "#cbd5e1"}" stroke-width="${(isSel ? 1.8 : 1) * scale}" />
-            <text x="${p.x + rad + 9 * scale}" y="${p.y + 4 * scale}" fill="#0f172a" font-size="${12 * scale}" font-weight="${isSel ? "700" : "600"}">${s.name}</text>
+            <rect x="${p.x + rad + 3 * scale}" y="${p.y - 9 * scale}" rx="${4 * scale}" width="${(lbl.length * 11.5 + 12) * scale}" height="${18 * scale}" fill="#fff" stroke="${isSel ? col : "#cbd5e1"}" stroke-width="${(isSel ? 1.8 : 1) * scale}" />
+            <text x="${p.x + rad + 9 * scale}" y="${p.y + 4 * scale}" fill="#0f172a" font-size="${12 * scale}" font-weight="${isSel ? "700" : "600"}">${lbl}</text>
           </g>`;
       });
       svg.innerHTML = html;
